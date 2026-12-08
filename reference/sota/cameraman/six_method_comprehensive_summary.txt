@@ -1,0 +1,151 @@
+====================================================================================================
+COMPREHENSIVE COMPARISON: WIRE vs NeRF vs CNN-ADAPTIVE SIREN vs MLP vs CNN vs INCODE
+====================================================================================================
+
+EXPERIMENTAL SETUP:
+--------------------
+• Task: 2D Image Fitting (Cameraman image, 256x256)
+• All models use identical network architecture where applicable
+• Hidden features: 256, Hidden layers: 3, Outermost linear: True
+• Training: Variable steps, Learning rate: 1e-4, Adam optimizer
+• Evaluation metrics: PSNR, SSIM, MSE, MAE, FLOPs
+• Methods compared: 6 different approaches
+
+BEST PERFORMERS:
+--------------------
+• Highest PSNR: CNN-Adaptive SIREN (109.50 dB)
+• Highest SSIM: CNN-Adaptive SIREN (1.0000)
+• Fastest Training: MLP (48.81s)
+• Fewest Parameters: MLP (198,401)
+• Lowest FLOPs: CNN (989.86 MFLOPs)
+
+DETAILED RESULTS:
+--------------------
+1. CNN-ADAPTIVE SIREN:
+   • PSNR: 109.50 dB
+   • SSIM: 1.0000
+   • MSE: 0.000000
+   • MAE: 0.000002
+   • Parameters: 227,362
+   • FLOPs: 27.89 GFLOPs (27,894,218,752 ops)
+   • Training Time: 87.34s
+   • Final Loss: 3.451612e-11
+   • Efficiency (PSNR/GFLOP): 3.93
+
+2. WIRE:
+   • PSNR: 17.06 dB
+   • SSIM: 0.3133
+   • MSE: 0.019697
+   • MAE: 0.099789
+   • Parameters: 202,497
+   • FLOPs: 31.24 GFLOPs (31,239,176,192 ops)
+   • Training Time: 232.15s
+   • Final Loss: 7.899309e-02
+   • Efficiency (PSNR/GFLOP): 0.55
+
+3. NERF:
+   • PSNR: 24.61 dB
+   • SSIM: 0.5730
+   • MSE: 0.003461
+   • MAE: 0.038375
+   • Parameters: 208,641
+   • FLOPs: 27.22 GFLOPs (27,223,654,400 ops)
+   • Training Time: 57.73s
+   • Final Loss: 1.395874e-02
+   • Efficiency (PSNR/GFLOP): 0.90
+
+4. MLP:
+   • PSNR: 18.28 dB
+   • SSIM: 0.5646
+   • MSE: 0.014855
+   • MAE: 0.077758
+   • Parameters: 198,401
+   • FLOPs: 25.87 GFLOPs (25,870,467,072 ops)
+   • Training Time: 48.81s
+   • Final Loss: 5.954122e-02
+   • Efficiency (PSNR/GFLOP): 0.71
+
+5. CNN:
+   • PSNR: 13.22 dB
+   • SSIM: 0.2640
+   • MSE: 0.047668
+   • MAE: 0.175855
+   • Parameters: 3,544,577
+   • FLOPs: 989.86 MFLOPs (989,855,744 ops)
+   • Training Time: 479.19s
+   • Final Loss: 3.000166e-02
+   • Efficiency (PSNR/GFLOP): 13.35
+
+6. INCODE:
+   • PSNR: 26.55 dB
+   • SSIM: 0.5281
+   • MSE: 0.002212
+   • MAE: 0.037213
+   • Parameters: 1,790,453
+   • FLOPs: 30.24 GFLOPs (30,237,300,864 ops)
+   • Training Time: 110.49s
+   • Final Loss: 2.605733e-03
+   • Efficiency (PSNR/GFLOP): 0.88
+
+METHOD CHARACTERISTICS:
+-------------------------
+1. CNN-ADAPTIVE SIREN:
+   • Spatially-varying omega_0 via CNN
+   • Leverages spatial locality and translation invariance
+   • Adaptive frequency representation
+   • Good for spatially varying signal complexity
+
+2. WIRE (Wavelet Implicit REpresentation):
+   • Multi-scale wavelet decomposition
+   • Captures both fine details and global structure
+   • Hierarchical frequency representation
+   • Efficient multi-resolution learning
+
+3. NeRF (Neural Radiance Fields):
+   • Positional encoding with sinusoidal functions
+   • High-frequency detail capture
+   • Standard MLP with ReLU activations
+   • Well-established baseline method
+
+4. MLP (Multi-Layer Perceptron):
+   • Standard feedforward neural network
+   • ReLU activations with optional dropout
+   • Simple baseline architecture
+   • He initialization for stable training
+
+5. CNN (Convolutional Neural Network):
+   • Spatial convolutions with coordinate projection
+   • Batch normalization and residual connections
+   • Translation equivariance and local feature learning
+   • Grid-based processing with spatial inductive biases
+
+6. INCODE (Implicit Neural Conditioning):
+   • Adaptive sinusoidal activation with prior knowledge
+   • Harmonizer network predicts activation parameters
+   • Task-specific encoder for latent conditioning
+   • Dynamic control of frequency and amplitude
+
+KEY FINDINGS:
+---------------
+• CNN-Adaptive SIREN achieves the best overall image quality
+• Parameter efficiency varies significantly across methods
+• Training times reflect architectural complexity
+• FLOPs provide insight into computational requirements
+• Each method has distinct advantages for different aspects
+• INCODE introduces novel conditioning mechanism
+• Trade-offs between accuracy, efficiency, and complexity
+
+RECOMMENDATIONS:
+------------------
+• For highest quality: Use the method with best PSNR/SSIM
+• For efficiency: Consider parameter count vs. performance trade-off
+• For spatial adaptation: CNN-Adaptive SIREN shows promise
+• For multi-scale features: WIRE provides hierarchical representation
+• For established baseline: NeRF offers reliable performance
+• For simplicity: MLP provides straightforward implementation
+• For spatial biases: CNN leverages convolution and translation equivariance
+• For adaptive control: INCODE offers dynamic activation conditioning
+
+====================================================================================================
+Report generated on: 2025-08-08 10:55:52
+====================================================================================================

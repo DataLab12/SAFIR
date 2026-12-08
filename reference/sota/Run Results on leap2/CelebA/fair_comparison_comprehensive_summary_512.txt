@@ -1,0 +1,117 @@
+====================================================================================================
+FAIR COMPARISON: IDENTICAL NETWORK STRUCTURE (512x512 INPUT)
+WIRE vs NeRF vs CNN-ADAPTIVE SIREN vs MLP vs CNN vs INCODE
+====================================================================================================
+
+EXPERIMENTAL SETUP (FAIR COMPARISON):
+----------------------------------------
+• Task: 2D RGB Image Fitting (Colorful image, 512x512, 3 channels)
+• ALL METHODS USE IDENTICAL NETWORK STRUCTURE:
+  - Input: 2D coordinates (configurable)
+  - Hidden layers: 4 layers × 256 units each
+  - Output: 3 RGB channels
+• Training: 1000 steps, Learning rate: 1e-4, Adam optimizer
+• Evaluation metrics: PSNR, SSIM, MSE, MAE (averaged across RGB)
+• Parameter counts should be nearly identical across methods
+• Differences only due to activation functions & minimal overhead
+• Image resolution: 512x512 pixels (262,144 coordinate points)
+
+FAIRNESS VERIFICATION:
+--------------------
+• Parameter count mean: 201,668
+• Parameter count std: 3,829
+• Parameter count CV: 1.90% (should be < 5% for fair comparison)
+• All methods use same input dimension: 2D coordinates
+• All methods use same output dimension: 3 RGB channels
+• All methods use same hidden layer count: 4 layers
+• All methods use same hidden unit count: 256 units per layer
+• All methods process same image resolution: 512x512 pixels
+
+BEST PERFORMERS (FAIR COMPARISON - 512x512):
+----------------------------------------
+• Highest PSNR: CNN-Adaptive SIREN (47.35 dB)
+• Highest SSIM: CNN-Adaptive SIREN (0.9923)
+• Fastest Training: MLP (811.38s)
+• Fewest Parameters: MLP (198,915)
+
+DETAILED RESULTS (IDENTICAL STRUCTURE - 512x512):
+--------------------------------------------------
+1. CNN-ADAPTIVE SIREN:
+   • PSNR: 47.35 dB
+   • SSIM: 0.9923
+   • MSE: 0.000018
+   • MAE: 0.003267
+   • Parameters: 204,164
+   • FLOPs: 67.31 MFLOPs
+   • Training Time: 1454.43s
+   • Final Loss: 7.022107e-05
+   • Parameter Efficiency: 46.13
+
+2. WIRE:
+   • PSNR: 24.70 dB
+   • SSIM: 0.7201
+   • MSE: 0.003389
+   • MAE: 0.036604
+   • Parameters: 199,939
+   • FLOPs: 67.31 MFLOPs
+   • Training Time: 851.50s
+   • Final Loss: 1.327326e-02
+   • Parameter Efficiency: 24.58
+
+3. NERF:
+   • PSNR: 31.93 dB
+   • SSIM: 0.8258
+   • MSE: 0.000642
+   • MAE: 0.018194
+   • Parameters: 209,155
+   • FLOPs: 77.79 MFLOPs
+   • Training Time: 903.89s
+   • Final Loss: 2.582225e-03
+   • Parameter Efficiency: 30.36
+
+4. MLP:
+   • PSNR: 24.81 dB
+   • SSIM: 0.7197
+   • MSE: 0.003305
+   • MAE: 0.034969
+   • Parameters: 198,915
+   • FLOPs: 67.31 MFLOPs
+   • Training Time: 811.38s
+   • Final Loss: 1.323940e-02
+   • Parameter Efficiency: 24.81
+
+5. CNN:
+   • PSNR: 24.69 dB
+   • SSIM: 0.7196
+   • MSE: 0.003401
+   • MAE: 0.035802
+   • Parameters: 198,916
+   • FLOPs: 67.31 MFLOPs
+   • Training Time: 811.67s
+   • Final Loss: 1.360885e-02
+   • Parameter Efficiency: 24.69
+
+6. INCODE:
+   • PSNR: 23.95 dB
+   • SSIM: 0.6895
+   • MSE: 0.004024
+   • MAE: 0.040862
+   • Parameters: 198,919
+   • FLOPs: 67.31 MFLOPs
+   • Training Time: 1877.60s
+   • Final Loss: 1.619574e-02
+   • Parameter Efficiency: 23.95
+
+CONFIGURABLE INPUT DIMENSION:
+------------------------------
+• Current setup: 2D coordinates (x, y) for 512x512 images
+• Easily configurable for higher dimensions:
+  - 3D: (x, y, z) for volumetric data
+  - 4D: (x, y, z, t) for spatiotemporal data
+  - ND: Any dimensional coordinate space
+• All methods adapt to input dimension without architectural changes
+• Current image size: 512x512 pixels (262,144 total coordinates)
+
+====================================================================================================
+Fair Comparison Report (512x512) generated on: 2025-07-18 20:46:13
+====================================================================================================

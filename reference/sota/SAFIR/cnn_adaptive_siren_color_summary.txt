@@ -1,0 +1,71 @@
+======================================================================
+CNN-BASED ADAPTIVE SIREN - COLOR IMAGE RESULTS
+======================================================================
+
+MODEL ARCHITECTURE:
+--------------------
+Parameters: 227,876
+FLOPs: 1,889,731,840
+Architecture: CNN-based adaptive omega_0 SIREN
+Omega Network: Convolutional Neural Network
+Adaptive Omega: Yes (spatially varying)
+Output Channels: 3 (RGB color)
+
+TRAINING PERFORMANCE:
+-------------------------
+Training Time: 6728.50 seconds
+Total Steps: 7075
+Best Step: 6074
+Final Loss: 0.000246
+Best Loss: 0.000068
+
+COLOR IMAGE QUALITY METRICS:
+------------------------------
+MSE: 0.0001
+PSNR: 42.2413
+SSIM: 0.9776
+MAE: 0.0058
+
+OMEGA ADAPTATION ANALYSIS:
+------------------------------
+Initial Omega Range: [89.27, 108.32]
+Final Omega Range: [89.53, 108.84]
+Final Omega Mean: 100.23
+Final Omega Std: 4.04
+
+COLOR IMAGE CHARACTERISTICS:
+------------------------------
+• 3-channel RGB output representation
+• CNN-based spatially varying omega_0 values
+• Convolutional layers leverage spatial locality
+• Adaptive frequency representation across coordinates
+• Color-aware quality metrics (multichannel SSIM/PSNR)
+• Shared omega network for all color channels
+
+CNN OMEGA NETWORK DETAILS:
+------------------------------
+• Input: 2D coordinate maps reshaped to spatial grid
+• Convolutional layers with ReLU activations
+• Final 1x1 convolution for spatial omega prediction
+• Sigmoid activation to constrain omega range
+• Output: Spatially-varying omega values (shared across RGB)
+
+COLOR IMAGE ADVANTAGES:
+-------------------------
+• Spatial locality: neighboring coordinates have similar omega
+• Translation invariance: CNN learns shift-invariant patterns
+• Efficient 2D convolutions for coordinate processing
+• Shared frequency adaptation across color channels
+• Better representation of spatially varying color complexity
+• Handles color correlations and spatial patterns
+
+SAVED FILES:
+---------------
+Model checkpoint: cnn_adaptive_siren_color_model.pth
+Layer visualization: CNN-based_Adaptive_SIREN_layer_outputs.jpg
+Results analysis: CNN_Adaptive_SIREN_Color_Results.jpg
+Summary report: cnn_adaptive_siren_color_summary.txt
+
+======================================================================
+Report generated on: 2025-07-16 16:04:33
+======================================================================

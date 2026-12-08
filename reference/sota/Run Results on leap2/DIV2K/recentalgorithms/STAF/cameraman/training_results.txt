@@ -1,0 +1,15 @@
+==================================================
+FINAL RECONSTRUCTION STATISTICS
+==================================================
+Model: staf
+Number of parameters: 199,035
+FLOPs: 198.91 KMac198.91 KMac
+--------------------------------------------------
+Final MSE: 0.000030
+Final PSNR: 45.26 dB
+Final SSIM: 0.9889
+Maximum PSNR during training: 48.36 dB
+Mean absolute error: 0.004426
+Max absolute error: 0.073026
+Total training iterations: 501
+==================================================

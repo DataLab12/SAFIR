@@ -1,0 +1,10 @@
+==================================================
+FINAL RECONSTRUCTION STATISTICS
+==================================================
+Final MSE: 0.000159
+Final PSNR: 38.00 dB
+Maximum PSNR during training: 45.83 dB
+Mean absolute error: 0.011068
+Max absolute error: 0.057057
+Total training iterations: 1001
+==================================================

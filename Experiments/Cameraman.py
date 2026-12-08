@@ -1,3 +1,8 @@
+if __name__ == "__main__":
+    from experiment_options import parse_options
+
+    options = parse_options(default_size=256, default_steps=500, default_image=None)
+
 import pandas as pd
 import torch
 from torch import nn
@@ -958,8 +963,9 @@ def train_model(model, model_name, model_input, ground_truth, total_steps=500,
         final_loss = ((final_output - ground_truth)**2).mean().item()
         
         # Calculate metrics
-        pred_img = final_output.view(256, 256)
-        gt_img = ground_truth.view(256, 256)
+        side = math.isqrt(ground_truth.numel())
+        pred_img = final_output.view(side, side)
+        gt_img = ground_truth.view(side, side)
         metrics = calculate_metrics(pred_img, gt_img)
     
     results = {
@@ -998,7 +1004,8 @@ def plot_comparison_results(results_list, ground_truth):
         axes = axes.reshape(3, -1)
     
     # Ground truth (first column)
-    gt_img = ground_truth.view(256, 256).cpu().numpy()
+    side = math.isqrt(ground_truth.numel())
+    gt_img = ground_truth.view(side, side).cpu().numpy()
     axes[0, 0].imshow(gt_img, cmap='gray')
     axes[0, 0].set_title('Ground Truth', fontsize=10, fontweight='bold')
     axes[0, 0].axis('off')
@@ -1013,7 +1020,7 @@ def plot_comparison_results(results_list, ground_truth):
         model_name = results['model_name']
         
         # Reconstruction
-        pred_img = results['final_output'].cpu().view(256, 256).detach().numpy()
+        pred_img = results['final_output'].cpu().view(side, side).detach().numpy()
         axes[0, col].imshow(pred_img, cmap='gray')
         axes[0, col].set_title(f'{model_name}\nPSNR: {results["metrics"]["PSNR"]:.2f}dB', 
                               fontsize=9, fontweight='bold')
@@ -1240,10 +1247,9 @@ def save_comprehensive_summary(results_list, save_path="six_method_comparison_su
         
         f.write("EXPERIMENTAL SETUP:\n")
         f.write("-" * 20 + "\n")
-        f.write("• Task: 2D Image Fitting (Cameraman image, 256x256)\n")
+        f.write("• Task: 2D Image Fitting (Cameraman image)\n")
         f.write("• All models use identical network architecture where applicable\n")
         f.write("• Hidden features: 256, Hidden layers: 3, Outermost linear: True\n")
-        f.write("• Training: Variable steps, Learning rate: 1e-4, Adam optimizer\n")
         f.write("• Evaluation metrics: PSNR, SSIM, MSE, MAE, FLOPs\n")
         f.write("• Methods compared: 6 different approaches\n")
         f.write("\n")
@@ -1359,11 +1365,22 @@ def save_comprehensive_summary(results_list, save_path="six_method_comparison_su
 
 if __name__ == "__main__":
     # Setup
-    device = 'cuda' if torch.cuda.is_available() else 'cpu'
+    device = options.device
+    if device == "auto":
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+    if device == "cuda" and not torch.cuda.is_available():
+        raise SystemExit("CUDA was requested, but PyTorch cannot access it.")
+    if options.seed is not None:
+        torch.manual_seed(options.seed)
+    options.resolved_device = device
+    from experiment_options import write_run_config
+
+    write_run_config(options)
+    os.chdir(options.output)
     print(f"Using device: {device}")
     
     # Load dataset
-    cameraman = ImageFitting(256)
+    cameraman = ImageFitting(options.size)
     dataloader = DataLoader(cameraman, batch_size=1, pin_memory=True, num_workers=0)
     
     model_input, ground_truth = next(iter(dataloader))
@@ -1371,9 +1388,9 @@ if __name__ == "__main__":
         model_input, ground_truth = model_input.cuda(), ground_truth.cuda()
     
     # Training parameters (identical for all models)
-    total_steps = 500
+    total_steps = options.steps
     steps_til_summary = 50
-    lr = 1e-4
+    lr = options.lr
     
     # Network architecture parameters (identical for all models where applicable)
     in_features = 2
@@ -1407,7 +1424,7 @@ if __name__ == "__main__":
         'hidden_layers': 3,
         'min_omega': 1.0,
         'max_omega': 200.0,
-        'image_size': 256
+        'image_size': options.size
     }
     
     cnn_siren = AdaptiveSiren(
@@ -1496,7 +1513,7 @@ if __name__ == "__main__":
         hidden_features=hidden_features,
         hidden_layers=hidden_layers,
         out_features=out_features,
-        image_size=256,
+        image_size=options.size,
         outermost_linear=outermost_linear
     )
     
@@ -1521,7 +1538,7 @@ if __name__ == "__main__":
         harmonizer_layers=3,
         harmonizer_features=64,
         outermost_linear=outermost_linear,
-        image_size=256
+        image_size=options.size
     )
     
     if device == 'cuda':

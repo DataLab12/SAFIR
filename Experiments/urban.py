@@ -1,3 +1,8 @@
+if __name__ == "__main__":
+    from experiment_options import parse_options
+
+    options = parse_options(default_size=512, default_steps=5000, default_image='img_068_SRF_2_HR.png')
+
 import pandas as pd
 import torch
 from torch import nn
@@ -119,10 +124,7 @@ def load_uploaded_image(image_path, sidelength=512):  # CHANGED: Default to 512
         return img_tensor
         
     except Exception as e:
-        print(f"Error loading image: {e}")
-        print("Falling back to a default colorful image...")
-        # Create a colorful synthetic image as fallback
-        return create_default_colorful_image(sidelength)
+        raise ValueError(f"Could not load input image: {image_path}") from e
 
 def create_default_colorful_image(sidelength=512):  # CHANGED: Default to 512
     """Create a default colorful image if upload fails"""
@@ -950,11 +952,9 @@ def save_comprehensive_summary(results_list, save_path="fair_comparison_comprehe
         f.write("  - Hidden layers: 4 layers × 256 units each\n")
         f.write("  - Output: 3 RGB channels\n")
         # f.write("  - Total structure: 2 → 256 → 256 → 256 → 256 → 3\n")
-        f.write("• Training: 1000 steps, Learning rate: 1e-4, Adam optimizer\n")
         f.write("• Evaluation metrics: PSNR, SSIM, MSE, MAE (averaged across RGB)\n")
         f.write("• Parameter counts should be nearly identical across methods\n")
-        f.write("• Differences only due to activation functions & minimal overhead\n")
-        f.write(f"• Image resolution: {IMAGE_SIZE}x{IMAGE_SIZE} pixels (262,144 coordinate points)\n")  # CHANGED: Added resolution info
+        f.write(f"• Image resolution: {IMAGE_SIZE}x{IMAGE_SIZE} pixels ({IMAGE_SIZE * IMAGE_SIZE:,} coordinate points)\n")  # CHANGED: Added resolution info
         f.write("\n")
         
         # Calculate parameter statistics
@@ -1046,7 +1046,7 @@ def save_training_errors(results_list):
         training_data[f'{method_name}_Loss'] = padded_losses
     
     training_df = pd.DataFrame(training_data)
-    training_df.to_csv("fair_comparison_training_losses_{IMAGE_SIZE}.csv", index=False)  # CHANGED: Added _512 suffix
+    training_df.to_csv(f"fair_comparison_training_losses_{IMAGE_SIZE}.csv", index=False)  # CHANGED: Added _512 suffix
     print(f"Fair comparison training losses saved to: fair_comparison_training_losses_512.csv")  # CHANGED: Added _512 suffix
     
     # Save training summary with fairness metrics
@@ -1076,7 +1076,7 @@ def save_training_errors(results_list):
         training_summary.append(summary_row)
     
     summary_df = pd.DataFrame(training_summary)
-    summary_df.to_csv("fair_comparison_training_summary_512.csv", index=False)  # CHANGED: Added _512 suffix
+    summary_df.to_csv(f"fair_comparison_training_summary_{IMAGE_SIZE}.csv", index=False)  # CHANGED: Added _512 suffix
     print(f"Fair comparison training summary saved to: fair_comparison_training_summary_{IMAGE_SIZE}.csv")  # CHANGED: Added _512 suffix
     
     return training_df, summary_df
@@ -1087,17 +1087,28 @@ def save_training_errors(results_list):
 
 if __name__ == "__main__":
     # Setup
-    device = 'cuda' if torch.cuda.is_available() else 'cpu'
+    device = options.device
+    if device == "auto":
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+    if device == "cuda" and not torch.cuda.is_available():
+        raise SystemExit("CUDA was requested, but PyTorch cannot access it.")
+    if options.seed is not None:
+        torch.manual_seed(options.seed)
+    options.resolved_device = device
+    from experiment_options import write_run_config
+
+    write_run_config(options)
+    os.chdir(options.output)
     print(f"Using device: {device}")
     
     # *** CONFIGURABLE INPUT DIMENSION ***
     # Change this to match your input dimension needs:
     INPUT_DIMENSION = 2  # 2D coordinates (x, y) - change to 3 for (x, y, z), etc.
-    IMAGE_SIZE = 512     # CHANGED: Image resolution set to 512x512
+    IMAGE_SIZE = options.size
     
     # *** IMAGE PATH CONFIGURATION ***
     # Update this path to your uploaded colorful image:
-    image_path = "img_068_SRF_2_HR.png"
+    image_path = options.image
     
     # Load colorful image dataset
     print(f"\n🎨 Loading colorful image dataset...")
@@ -1128,9 +1139,9 @@ if __name__ == "__main__":
     outermost_linear = True        # IDENTICAL for all methods
     
     # *** IDENTICAL TRAINING PARAMETERS ***
-    total_steps = 5000        # IDENTICAL training duration (reduced for demo)
+    total_steps = options.steps
     steps_til_summary = 50   # IDENTICAL reporting frequency
-    lr = 1e-4                 # IDENTICAL learning rate
+    lr = options.lr
     
     print(f"\n{'='*100}")
     print(f"FAIR COMPARISON: ALL NETWORKS USE IDENTICAL STRUCTURE ({IMAGE_SIZE}x{IMAGE_SIZE} INPUT)")  # CHANGED: Added 512x512
@@ -1469,7 +1480,6 @@ if __name__ == "__main__":
     
     print(f"\n{'='*100}")
     print(f"🏆 FAIR COMPARISON WITH IDENTICAL STRUCTURE COMPLETED! ({IMAGE_SIZE}x{IMAGE_SIZE}) 🏆")  # CHANGED: Added 512x512
-    print("All performance differences are due to activation functions & minimal overhead only")
     print(f"Higher {IMAGE_SIZE}x{IMAGE_SIZE} resolution provides more detailed and accurate evaluation")  # CHANGED: Added resolution benefit
     print(f"{'='*100}")
 
